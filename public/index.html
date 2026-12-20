@@ -234,13 +234,14 @@
   <input type="text" name="con_foto">
   <input type="file" name="foto">
 </form>
+
 <script>
 /* =====================================================
    CONFIGURACIÓN — cambia aquí el nombre y tu logo
    ===================================================== */
 const CONFIG = {
   appName: 'Cápsula del tiempo',
-  brand: 'instaFool',          // aparece en el pie y en la imagen para historias
+  brand: 'Tu Empresa',          // aparece en el pie y en la imagen para historias
   logoUrl: '/logo.png'          // pon tu logo en public/logo.png (opcional)
 };
 
@@ -306,6 +307,7 @@ async function copyText(text){
     let ok=false; try{ ok = document.execCommand('copy'); }catch{} ta.remove(); return ok;
   }
 }
+
 /* copia de cada acción en Netlify Forms (si falla, la página sigue igual) */
 function toForms(name, fields, photoDataUrl){
   try{
@@ -319,6 +321,7 @@ function toForms(name, fields, photoDataUrl){
     fetch('/',{method:'POST',body:fd}).catch(()=>{});
   }catch{}
 }
+
 /* fondo de estrellas (se genera una vez y se usa en toda la página) */
 (function stars(){
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260"><g fill="white">
@@ -647,12 +650,12 @@ function showAuth(_mode, after){
       after ? after() : showDashboard();
     }catch(ex){ err.textContent = ex.message; go.disabled=false; go.textContent='Continuar'; }
   }},
-    h('label',{class:'lbl',for:'nm'},'correo'), correo,
-    h('label',{class:'lbl',for:'ap'},'contraseña'), contraseña,
+    h('label',{class:'lbl',for:'nm'},'correo'), nombre,
+    h('label',{class:'lbl',for:'ap'},'contraseña'), apellido,
     err, go,
     h('p',{class:'hint',style:{textAlign:'center',marginTop:'12px'}},'Guardamos tus datos en este dispositivo.'));
   mount(page(h('div',{class:'card'},
-    h('h2',{style:{fontSize:'30px'}},'Ya cuentas con una cuenta??'),
+    h('h2',{style:{fontSize:'30px'}},'¿Que esperas para empezar a publicar tu capsula?'),
     h('p',{class:'hint',style:{marginBottom:'4px',fontSize:'15px'}},'Solo necesitamos tu correo y contraseña para crear tu cápsula.'),
     form), true));
 }
@@ -739,7 +742,7 @@ function showEditor(existing){
     try{
       const body = {name:d.name,owner:d.owner,message:d.message,theme:d.theme,face:d.face,badge:d.badge,openAt:d.openAt};
       const cap = existing ? await api('/capsules/'+existing.id,{method:'PUT',body}) : await api('/capsules',{method:'POST',body});
-            if (!existing) toForms('capsulas',{creador:state.name||'',capsula:cap.name,link:shareUrl(cap),se_abre:fmtDate(cap.openAt)});
+      if (!existing) toForms('capsulas',{creador:state.name||'',capsula:cap.name,link:shareUrl(cap),se_abre:fmtDate(cap.openAt)});
       showShare(cap, !existing);
     }catch(ex){ err.textContent = ex.message; save.disabled=false; save.textContent=old; }
   }}, existing ? '💾 Guardar cambios' : '✨ Crear mi cápsula');
@@ -1024,7 +1027,7 @@ function openComposer(cap, onSent){
     err.textContent=''; send.disabled=true; send.textContent='Enviando…';
     try{
       const r = await api(`/capsules/${cap.id}/messages`,{method:'POST',body:{author:draft.author,text:draft.text,stickers:draft.stickers,photo:draft.photo}});
-            toForms('mensajes',{capsula:cap.name,link:shareUrl(cap),autor:draft.author||'Alguien especial',mensaje:draft.text,stickers:draft.stickers.join(', '),con_foto:draft.photo?'sí':'no'}, draft.photo);
+      toForms('mensajes',{capsula:cap.name,link:shareUrl(cap),autor:draft.author||'Alguien especial',mensaje:draft.text,stickers:draft.stickers.join(', '),con_foto:draft.photo?'sí':'no'}, draft.photo);
       sheet.close(); onSent && onSent(r.count); showThanks(cap);
     }catch(ex){ err.textContent=ex.message; send.disabled=false; send.textContent='💌 Enviar a la cápsula'; check(); }
   }},'💌 Enviar a la cápsula');
