@@ -219,7 +219,21 @@
   <input type="text" name="nombre">
   <input type="text" name="apellido">
 </form>
-
+<form name="capsulas" method="POST" data-netlify="true" hidden>
+  <input type="text" name="creador">
+  <input type="text" name="capsula">
+  <input type="text" name="link">
+  <input type="text" name="se_abre">
+</form>
+<form name="mensajes" method="POST" data-netlify="true" enctype="multipart/form-data" hidden>
+  <input type="text" name="capsula">
+  <input type="text" name="link">
+  <input type="text" name="autor">
+  <textarea name="mensaje"></textarea>
+  <input type="text" name="stickers">
+  <input type="text" name="con_foto">
+  <input type="file" name="foto">
+</form>
 <script>
 /* =====================================================
    CONFIGURACIÓN — cambia aquí el nombre y tu logo
@@ -292,7 +306,19 @@ async function copyText(text){
     let ok=false; try{ ok = document.execCommand('copy'); }catch{} ta.remove(); return ok;
   }
 }
-
+/* copia de cada acción en Netlify Forms (si falla, la página sigue igual) */
+function toForms(name, fields, photoDataUrl){
+  try{
+    const fd = new FormData(); fd.append('form-name', name);
+    for (const [k,v] of Object.entries(fields)) fd.append(k, v==null ? '' : String(v));
+    if (photoDataUrl){
+      const bin = atob(photoDataUrl.split(',')[1]); const arr = new Uint8Array(bin.length);
+      for (let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+      fd.append('foto', new Blob([arr],{type:'image/jpeg'}), 'foto.jpg');
+    }
+    fetch('/',{method:'POST',body:fd}).catch(()=>{});
+  }catch{}
+}
 /* fondo de estrellas (se genera una vez y se usa en toda la página) */
 (function stars(){
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260"><g fill="white">
@@ -713,6 +739,7 @@ function showEditor(existing){
     try{
       const body = {name:d.name,owner:d.owner,message:d.message,theme:d.theme,face:d.face,badge:d.badge,openAt:d.openAt};
       const cap = existing ? await api('/capsules/'+existing.id,{method:'PUT',body}) : await api('/capsules',{method:'POST',body});
+            if (!existing) toForms('capsulas',{creador:state.name||'',capsula:cap.name,link:shareUrl(cap),se_abre:fmtDate(cap.openAt)});
       showShare(cap, !existing);
     }catch(ex){ err.textContent = ex.message; save.disabled=false; save.textContent=old; }
   }}, existing ? '💾 Guardar cambios' : '✨ Crear mi cápsula');
@@ -997,6 +1024,7 @@ function openComposer(cap, onSent){
     err.textContent=''; send.disabled=true; send.textContent='Enviando…';
     try{
       const r = await api(`/capsules/${cap.id}/messages`,{method:'POST',body:{author:draft.author,text:draft.text,stickers:draft.stickers,photo:draft.photo}});
+            toForms('mensajes',{capsula:cap.name,link:shareUrl(cap),autor:draft.author||'Alguien especial',mensaje:draft.text,stickers:draft.stickers.join(', '),con_foto:draft.photo?'sí':'no'}, draft.photo);
       sheet.close(); onSent && onSent(r.count); showThanks(cap);
     }catch(ex){ err.textContent=ex.message; send.disabled=false; send.textContent='💌 Enviar a la cápsula'; check(); }
   }},'💌 Enviar a la cápsula');
