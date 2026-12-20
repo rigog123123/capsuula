@@ -168,7 +168,8 @@ async function route(db, req, url) {
     const body = await req.json().catch(() => ({}));
     const nombre = cleanLine(body.nombre, 40);
     const apellido = cleanLine(body.apellido, 40);
-    if (!/\p{L}/u.test(nombre) || !/\p{L}/u.test(apellido)) return fail("Escribe tu nombre y tu apellido");
+    if (!nombre) return fail("Escribe tu nombre");
+    if (!apellido) return fail("Escribe tu apellido");
     const user = { id: rid(9), nombre, apellido, createdAt: Date.now() };
     await db.users.setJSON(`u/${user.id}`, user);
     const token = await signToken(db, { uid: user.id, exp: Date.now() + TOKEN_TTL });
