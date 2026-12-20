@@ -1,0 +1,10 @@
+{
+  "name": "capsula-del-tiempo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cápsula del tiempo: crea, comparte en historias y recibe mensajes con stickers y fotos",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

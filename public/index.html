@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a3a">
+<title>Cápsula del tiempo</title>
+<!--META-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --text:#f4f1ff;
+    --muted:#b9b3e3;
+    --ink:#2f2766;
+    --card:rgba(30,27,105,.72);
+    --line:rgba(255,255,255,.16);
+    --pink1:#ff9cc2;--pink2:#e8508f;--pink3:#a8285f;
+    --lil1:#b8a4ff;--lil2:#7a5cf0;--lil3:#4a32b3;
+    --mint1:#8ff0d2;--mint2:#2eb995;--mint3:#17775f;
+    --blue:#6fb8ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;color-scheme:dark}
+  body{
+    font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+    color:var(--text);
+    min-height:100vh;
+    line-height:1.45;
+    background:
+      radial-gradient(900px 600px at 12% -8%, #2c2698 0, transparent 60%),
+      radial-gradient(800px 560px at 100% 8%, #44207f 0, transparent 55%),
+      linear-gradient(180deg,#0b0a38 0%,#100e4c 55%,#0a0936 100%);
+    background-color:#0a0936;
+    background-attachment:fixed;
+  }
+  body::before{content:"";position:fixed;inset:0;background-image:var(--stars);background-size:260px 260px;opacity:.75;pointer-events:none;z-index:0}
+  h1,h2,h3{font-family:'Fredoka','Nunito',sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+  button{font:inherit;color:inherit;cursor:pointer}
+  a{color:var(--blue)}
+  svg{display:block}
+  :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:12px}
+
+  .wrap{position:relative;z-index:1;width:100%;max-width:1000px;margin:0 auto;padding:18px 18px 70px}
+  .narrow{max-width:520px}
+
+  /* ---- barra superior ---- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 22px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Fredoka','Nunito',system-ui,sans-serif;font-weight:700;font-size:20px;color:#fff;background:none;border:0}
+  .brand img{height:34px;max-width:140px;object-fit:contain}
+  .top nav{display:flex;gap:8px;align-items:center}
+
+  /* ---- botones (relieve 3D) ---- */
+  .btn{
+    --c1:var(--pink1);--c2:var(--pink2);--c3:var(--pink3);
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 24px;border-radius:999px;border:0;
+    background:linear-gradient(180deg,var(--c1),var(--c2));color:#fff;font-weight:800;font-size:16px;
+    box-shadow:0 5px 0 var(--c3),0 12px 24px rgba(5,4,40,.45),inset 0 2px 0 rgba(255,255,255,.45);
+    text-shadow:0 1px 2px rgba(40,10,60,.35);text-decoration:none;
+    transition:transform .08s, box-shadow .08s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--c3),0 4px 10px rgba(5,4,40,.4),inset 0 2px 0 rgba(255,255,255,.35)}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .btn.lilac{--c1:var(--lil1);--c2:var(--lil2);--c3:var(--lil3)}
+  .btn.mint{--c1:var(--mint1);--c2:var(--mint2);--c3:var(--mint3);color:#07382e;text-shadow:none}
+  .btn.white{background:rgba(255,255,255,.1);box-shadow:0 4px 0 rgba(0,0,20,.45),inset 0 0 0 2px rgba(255,255,255,.3);text-shadow:none}
+  .btn.white:active{box-shadow:0 1px 0 rgba(0,0,20,.45),inset 0 0 0 2px rgba(255,255,255,.3)}
+  .btn.sm{padding:8px 16px;font-size:14px;box-shadow:0 3px 0 var(--c3),0 8px 16px rgba(5,4,40,.4),inset 0 2px 0 rgba(255,255,255,.4)}
+  .btn.white.sm{box-shadow:0 3px 0 rgba(0,0,20,.45),inset 0 0 0 2px rgba(255,255,255,.3)}
+  .btn.block{width:100%}
+  .linkbtn{background:none;border:0;font-weight:800;color:var(--muted);text-decoration:underline;padding:6px}
+
+  /* ---- tarjetas e inputs ---- */
+  .card{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:24px;box-shadow:0 16px 40px rgba(2,1,30,.4),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  label.lbl{display:block;font-weight:800;margin:18px 0 7px;font-size:15px}
+  label.lbl small{font-weight:600;color:var(--muted)}
+  input[type=text],input[type=date],textarea{
+    width:100%;padding:12px 14px;border-radius:16px;border:2px solid rgba(255,255,255,.18);
+    background:rgba(6,5,38,.55);color:var(--text);font:inherit;font-weight:600;outline:none;
+  }
+  input::placeholder,textarea::placeholder{color:rgba(185,179,227,.6)}
+  input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(111,184,255,.2)}
+  textarea{resize:vertical;min-height:110px}
+  .hint{font-size:13px;color:var(--muted);font-weight:600;margin-top:6px}
+  .err{color:#ff8fa8;font-weight:800;min-height:22px;margin-top:10px;font-size:14px}
+
+  /* ---- escenario espacial ---- */
+  .space{
+    background-image:var(--stars),var(--sky);
+    background-size:260px 260px,cover,cover;
+    background-repeat:repeat,no-repeat,no-repeat;
+    border:2px solid rgba(255,255,255,.18);
+    box-shadow:0 18px 46px rgba(2,1,30,.5),inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .art svg{width:100%;height:auto;max-width:100%}
+  .bob{animation:bob 4.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
+  @media (prefers-reduced-motion:reduce){.bob{animation:none;transform:rotate(-3deg)}}
+
+  /* ---- landing ---- */
+  .hero{display:grid;grid-template-columns:.95fr 1.05fr;gap:26px;align-items:center;padding:6px 0 34px}
+  .hero h1{font-size:clamp(38px,6vw,62px);margin-bottom:14px}
+  .hero p.lead{font-size:19px;font-weight:600;color:var(--muted);max-width:30ch;margin-bottom:26px}
+  .hero .acts{display:flex;gap:12px;flex-wrap:wrap}
+  .hero .art{padding:20px 6px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+  .step{padding:20px}
+  .step .ico{width:56px;height:56px;margin-bottom:8px}
+  .step h3{font-size:21px;margin:4px 0}
+  .step p{font-weight:600;color:var(--muted);font-size:15px}
+
+  /* ---- tablero ---- */
+  .page-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .page-title h2{font-size:32px}
+  .page-title p{color:var(--muted);font-weight:700}
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+  .mini{display:flex;flex-direction:column;gap:10px}
+  .mini .thumb{padding:12px 6px 4px;border-radius:20px}
+  .mini h3{font-size:21px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini .meta{font-size:14px;font-weight:700;color:var(--muted);margin:2px 0 8px}
+  .mini .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .empty{text-align:center;padding:40px 20px}
+  .empty .big{width:90px;margin:0 auto 6px}
+
+  /* ---- editor ---- */
+  .editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .preview{position:sticky;top:12px;text-align:center}
+  .stage{border-radius:32px;padding:22px 14px 20px;text-align:center;transition:background .25s}
+  .bubble{display:inline-block;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);border-radius:20px;padding:8px 16px;font-weight:800;font-size:15px;max-width:100%;margin-bottom:6px;backdrop-filter:blur(6px)}
+  .cap-title{font-size:clamp(26px,5vw,38px);margin-top:6px;text-shadow:0 2px 14px var(--glow,#4aa8ff)}
+  .pill{display:inline-block;margin-top:10px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px}
+  .swatches,.picks{display:flex;gap:10px;flex-wrap:wrap}
+  .sw{width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.5);padding:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 3px 0 rgba(0,0,20,.4)}
+  .sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28),inset 0 3px 0 rgba(255,255,255,.4)}
+  .chip{padding:9px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);font-weight:800;font-size:15px}
+  .chip[aria-pressed=true]{background:linear-gradient(180deg,var(--lil1),var(--lil2));border-color:#fff;color:#fff}
+  .pick{width:52px;height:52px;border-radius:16px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);display:grid;place-items:center;padding:0}
+  .pick[aria-pressed=true]{border-color:#fff;background:rgba(255,255,255,.2)}
+
+  /* ---- página de la cápsula ---- */
+  .cap-page{text-align:center}
+  .cap-page .stage{max-width:560px;margin:0 auto;padding:26px 14px 24px}
+  .count{font-weight:800;margin-top:14px;font-size:17px}
+  .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .sealed{margin-top:14px;font-weight:700;color:var(--muted)}
+  .scrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;margin-top:26px;text-align:left}
+  .note{background:#fff8ec;color:var(--ink);border-radius:20px;padding:16px;position:relative;box-shadow:0 6px 0 rgba(0,0,20,.3),0 16px 30px rgba(0,0,20,.35)}
+  .note:nth-child(3n+1){transform:rotate(-1.4deg)}
+  .note:nth-child(3n+2){transform:rotate(1deg)}
+  .note:nth-child(3n){transform:rotate(-.4deg)}
+  .note img.ph{width:100%;border-radius:14px;border:3px solid #fff;box-shadow:0 3px 10px rgba(47,39,102,.25);margin-bottom:10px;display:block}
+  .note .tx{font-weight:700;white-space:pre-wrap;word-break:break-word}
+  .note .st{margin-top:8px;display:flex;gap:2px;flex-wrap:wrap}
+  .note .by{margin-top:10px;font-size:13px;font-weight:800;color:#8a7db8}
+  .note .del{position:absolute;top:8px;right:8px;border:0;background:#ffe3ea;border-radius:10px;padding:3px 8px;font-size:13px;font-weight:800;color:#c2284f}
+
+  /* ---- hojas (modales) ---- */
+  .overlay{position:fixed;inset:0;background:rgba(4,3,30,.72);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  @media(min-width:640px){.overlay{align-items:center;padding:20px}}
+  .sheet{background:linear-gradient(180deg,#1d1a68,#13115a);border:2px solid rgba(255,255,255,.22);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:30px 30px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+  @media(min-width:640px){.sheet{border-radius:30px}}
+  @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .sheet h2{font-size:26px;margin-bottom:4px}
+  .sheet .sub{font-weight:600;color:var(--muted);margin-bottom:14px}
+  .x{float:right;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);border-radius:50%;width:38px;height:38px;font-weight:800;font-size:16px;line-height:1}
+
+  .tabs{display:flex;gap:6px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);border-radius:999px;padding:4px;margin:10px 0 14px}
+  .tab{flex:1;border:0;background:none;border-radius:999px;padding:9px 6px;font-weight:800;font-size:14px;color:var(--muted)}
+  .tab[aria-selected=true]{background:linear-gradient(180deg,var(--lil1),var(--lil2));color:#fff;box-shadow:0 2px 0 var(--lil3)}
+  .cat{font-weight:800;margin:14px 0 6px;font-size:14px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px}
+  .stk{aspect-ratio:1;border-radius:18px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);display:grid;place-items:center;padding:4px;transition:transform .1s,background .1s}
+  .stk svg{width:100%;height:100%}
+  .stk:hover{background:rgba(255,255,255,.16);transform:translateY(-2px) rotate(-3deg)}
+  .stk:active{transform:scale(.88)}
+  .tray{min-height:68px;border:2px dashed rgba(184,164,255,.7);border-radius:18px;background:rgba(255,255,255,.05);padding:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .tray .ph-empty{color:var(--muted);font-weight:700;font-size:14px;padding:0 6px}
+  .tray button{border:0;background:rgba(255,255,255,.08);border-radius:14px;padding:2px;width:50px;height:50px}
+  .photo-box{text-align:center}
+  .photo-box img{max-width:100%;max-height:260px;border-radius:18px;border:3px solid #fff;margin-top:12px}
+  .photo-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+  .share-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+  .share-grid .btn{padding:14px 10px;font-size:15px}
+  .btn.wa{--c1:#6ff0a0;--c2:#25b85a;--c3:#13763a;color:#06361b;text-shadow:none}
+  .btn.ig{--c3:#6b2a8f;background:linear-gradient(135deg,#ffc36b,#ff6fa5 50%,#a56bff)}
+  .btn.fb{--c1:#8cb4ff;--c2:#3d6af0;--c3:#2540a8}
+  .btn.xx{--c1:#5d5a99;--c2:#2b2866;--c3:#0f0d36}
+  .btn.tg{--c1:#8fdcff;--c2:#2aa0e0;--c3:#176a98}
+  .steps-list{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 16px 12px 34px;font-weight:700;font-size:15px;margin-top:10px}
+  .steps-list li{margin:4px 0}
+
+  #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:#fff;color:var(--ink);font-weight:800;padding:12px 20px;border-radius:999px;opacity:0;transition:.25s;z-index:99;max-width:90vw;text-align:center;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,20,.5)}
+  #toast.on{opacity:1;transform:translateX(-50%)}
+
+  .foot{text-align:center;margin-top:46px;font-weight:700;color:var(--muted);font-size:14px}
+
+  @media(max-width:780px){
+    .hero{grid-template-columns:1fr;text-align:center}
+    .hero p.lead{margin-inline:auto}
+    .hero .acts{justify-content:center}
+    .hero .art{order:-1}
+    .steps{grid-template-columns:1fr}
+    .editor{grid-template-columns:1fr}
+    .preview{position:static}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Formulario invisible: Netlify lo detecta al publicar y guarda cada registro en Forms -->
+<form name="registro" method="POST" data-netlify="true" hidden>
+  <input type="text" name="nombre">
+  <input type="text" name="apellido">
+</form>
+
+<script>
+/* =====================================================
+   CONFIGURACIÓN — cambia aquí el nombre y tu logo
+   ===================================================== */
+const CONFIG = {
+  appName: 'Cápsula del tiempo',
+  brand: 'Tu Empresa',          // aparece en el pie y en la imagen para historias
+  logoUrl: '/logo.png'          // pon tu logo en public/logo.png (opcional)
+};
+
+/* ===================== utilidades ===================== */
+const app = document.getElementById('app');
+const modalRoot = document.getElementById('modal-root');
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(props||{})){
+    if (v===false || v==null) continue;
+    if (k==='class') el.className = v;
+    else if (k==='html') el.innerHTML = v;            // solo SVG propio
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k==='style' && typeof v==='object') Object.assign(el.style, v);
+    else el.setAttribute(k, v===true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)){
+    if (kid==null || kid===false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const safe = fn => { try { return fn(); } catch { return null; } };
+const state = { token: safe(()=>localStorage.getItem('cap_token')), name: safe(()=>localStorage.getItem('cap_name')) };
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 2800);
+}
+function mount(node){ app.replaceChildren(node); window.scrollTo(0,0); }
+function fmtDate(ms){ return new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}); }
+function fmtShort(ms){ return new Date(ms).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}); }
+function daysLeft(ms){ return Math.max(0, Math.ceil((ms - Date.now())/86400000)); }
+function localInputValue(ms){ const d=new Date(ms); const p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; }
+function inputToMs(v){ const [y,m,d]=v.split('-').map(Number); return new Date(y,m-1,d).getTime(); }
+const shareUrl = cap => location.origin + '/c/' + cap.id;
+
+async function api(path, {method='GET', body}={}){
+  const headers = {};
+  if (body) headers['content-type'] = 'application/json';
+  if (state.token) headers.authorization = 'Bearer ' + state.token;
+  let res;
+  try { res = await fetch('/api'+path, {method,headers,body: body ? JSON.stringify(body) : undefined}); }
+  catch { throw new Error('Sin conexión. Revisa tu internet e intenta otra vez'); }
+  let data = null; try { data = await res.json(); } catch {}
+  if (!res.ok){
+    if (res.status===401 && state.token && !path.startsWith('/auth/')) setSession(null, null);
+    throw new Error((data && data.error) || 'Algo salió mal, intenta de nuevo');
+  }
+  return data;
+}
+function setSession(token, name){
+  state.token = token; state.name = name;
+  safe(()=> token ? (localStorage.setItem('cap_token',token), localStorage.setItem('cap_name',name||'')) : (localStorage.removeItem('cap_token'), localStorage.removeItem('cap_name')));
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = h('textarea',{style:{position:'fixed',opacity:0}}); ta.value = text; document.body.append(ta); ta.select();
+    let ok=false; try{ ok = document.execCommand('copy'); }catch{} ta.remove(); return ok;
+  }
+}
+
+/* fondo de estrellas (se genera una vez y se usa en toda la página) */
+(function stars(){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260"><g fill="white">
+  <circle cx="20" cy="30" r="1.2" fill-opacity=".8"/><circle cx="90" cy="70" r=".8" fill-opacity=".6"/><circle cx="150" cy="20" r="1.4" fill-opacity=".9"/>
+  <circle cx="220" cy="90" r="1" fill-opacity=".7"/><circle cx="60" cy="140" r="1.1" fill-opacity=".7"/><circle cx="130" cy="175" r=".8" fill-opacity=".5"/>
+  <circle cx="205" cy="215" r="1.3" fill-opacity=".8"/><circle cx="30" cy="225" r=".9" fill-opacity=".6"/><circle cx="110" cy="115" r=".7" fill-opacity=".5"/>
+  <path d="M180 40l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill-opacity=".9"/>
+  <path d="M70 190l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z" fill-opacity=".8"/></g></svg>`;
+  document.documentElement.style.setProperty('--stars', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+})();
+
+/* ===================== colores de la cápsula ===================== */
+const THEMES = [
+  {id:'peach', label:'Coral',      glass1:'#ffb59a', glass2:'#e3603a', glow:'#ff8a5c', deep:'#4a1f2e'},
+  {id:'lilac', label:'Lavanda',    glass1:'#c8b6ff', glass2:'#6a4fd6', glow:'#a07cff', deep:'#2a1b68'},
+  {id:'mint',  label:'Menta',      glass1:'#8ff3d6', glass2:'#1fa58a', glow:'#35e0b5', deep:'#0e3d4a'},
+  {id:'sky',   label:'Cielo',      glass1:'#8fd0ff', glass2:'#2f6fe0', glow:'#4aa8ff', deep:'#11206a'},
+  {id:'lemon', label:'Dorado',     glass1:'#ffe58a', glass2:'#e59a1c', glow:'#ffc933', deep:'#4a3412'},
+  {id:'berry', label:'Frambuesa',  glass1:'#ff8aa8', glass2:'#b21f4c', glow:'#ff4d79', deep:'#4a1030'},
+  {id:'night', label:'Galaxia',    glass1:'#7b7cff', glass2:'#1d1e8f', glow:'#7d7dff', deep:'#130f48'}
+];
+const theme = id => THEMES.find(t=>t.id===id) || THEMES[0];
+const skyStyle = t => `--glow:${t.glow};--sky:radial-gradient(ellipse 72% 58% at 50% 56%, ${t.glow}55, transparent 70%), linear-gradient(180deg,#0b0a3a 0%, ${t.deep} 100%);`;
+const DEFAULT_MSG = 'Ayúdame a llenar mi cápsula del tiempo 💌';
+
+/* ===================== STICKERS ILUSTRADOS (SVG) ===================== */
+const INK = '#2f2766';
+const S = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+const lg = (id,c1,c2)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
+const rg = (id,c1,c2)=>`<radialGradient id="${id}" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>`;
+const hl = (x,y,w,hh,r,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${r}" fill="#fff" opacity="${o}"/>`;
+const cheeks = (y,dx=15,c='#ff9cb4')=>`<ellipse cx="${32-dx}" cy="${y}" rx="3.8" ry="2.5" fill="${c}" opacity=".65"/><ellipse cx="${32+dx}" cy="${y}" rx="3.8" ry="2.5" fill="${c}" opacity=".65"/>`;
+const eyes = (y,dx=9,r=3)=>`<circle cx="${32-dx}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${32+dx}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${33-dx}" cy="${y-1}" r="1" fill="#fff"/><circle cx="${33+dx}" cy="${y-1}" r="1" fill="#fff"/>`;
+
+/* Contorno blanco + sombra: da el efecto "sticker" a todo el dibujo */
+const OUTLINE = (id,r)=>`<filter id="${id}" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="d"/><feFlood flood-color="#fff" result="f"/><feComposite in="f" in2="d" operator="in" result="w"/><feMerge result="m"><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge><feDropShadow in="m" dx="0" dy="2" stdDeviation="1.3" flood-color="#0a0830" flood-opacity=".5"/></filter>`;
+
+const ART = {
+  camera:u=>`<defs>${lg(u+'a','#a8b0ff','#5662e6')}${rg(u+'b','#9be0ff','#2b6fe0')}</defs>
+    <path d="M20 20l4-8h16l4 8z" fill="#6c76f0" ${S}/>
+    <rect x="7" y="19" width="50" height="35" rx="10" fill="url(#${u}a)" ${S}/>
+    <circle cx="32" cy="37" r="13" fill="#2b2f8f" ${S}/><circle cx="32" cy="37" r="9" fill="url(#${u}b)"/>
+    <circle cx="28.5" cy="33.5" r="3" fill="#fff" opacity=".85"/>
+    <rect x="44" y="24" width="8" height="5" rx="2.5" fill="#ffe27a" stroke="${INK}" stroke-width="1.5"/>${hl(11,23,18,4,2,.45)}`,
+  mic:u=>`<defs>${lg(u+'a','#ffb3d1','#e8508f')}</defs>
+    <path d="M15 30v3a17 17 0 0 0 34 0v-3" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M15 30v3a17 17 0 0 0 34 0v-3" fill="none" stroke="#cdbdff" stroke-width="3.4" stroke-linecap="round"/>
+    <rect x="29.5" y="49" width="5" height="8" fill="#cdbdff" ${S}/><rect x="21" y="56" width="22" height="5" rx="2.5" fill="#cdbdff" ${S}/>
+    <rect x="21" y="4" width="22" height="38" rx="11" fill="url(#${u}a)" ${S}/>
+    <path d="M24 14h16M24 20h16M24 26h16" stroke="#fff" stroke-width="2" opacity=".55" stroke-linecap="round"/>${hl(24,8,4,10,2,.6)}`,
+  headphones:u=>`<defs>${lg(u+'a','#c9b8ff','#7b5cf0')}${lg(u+'b','#ff9cc2','#e14c8c')}</defs>
+    <path d="M13 38V32a19 19 0 0 1 38 0v6" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M13 38V32a19 19 0 0 1 38 0v6" fill="none" stroke="url(#${u}a)" stroke-width="4.4" stroke-linecap="round"/>
+    <rect x="6" y="33" width="15" height="24" rx="7.5" fill="url(#${u}b)" ${S}/><rect x="43" y="33" width="15" height="24" rx="7.5" fill="url(#${u}b)" ${S}/>
+    ${hl(9,37,4,12,2,.55)}${hl(46,37,4,12,2,.55)}`,
+  disco:u=>`<defs>${rg(u+'a','#ffffff','#8f96d8')}<clipPath id="${u}c"><circle cx="32" cy="36" r="22"/></clipPath></defs>
+    <rect x="29.5" y="3" width="5" height="10" rx="2" fill="#c9cbe6" ${S}/>
+    <circle cx="32" cy="36" r="22" fill="url(#${u}a)" ${S}/>
+    <g clip-path="url(#${u}c)" stroke="#6b70b8" stroke-width="1.2" opacity=".7" fill="none"><path d="M8 26h48M8 36h48M8 46h48M32 14v44"/><ellipse cx="32" cy="36" rx="8" ry="22"/><ellipse cx="32" cy="36" rx="16" ry="22"/></g>
+    <rect x="22" y="26" width="6" height="5" fill="#ffe27a" opacity=".9"/><rect x="38" y="40" width="6" height="5" fill="#ff9cc2" opacity=".9"/><rect x="30" y="46" width="5" height="5" fill="#8fd3ff" opacity=".9"/>${hl(18,24,8,4,2,.8)}`,
+  gamepad:u=>`<defs>${lg(u+'a','#8ff0d2','#2eb995')}</defs>
+    <rect x="5" y="18" width="54" height="30" rx="15" fill="url(#${u}a)" ${S}/>
+    <rect x="17" y="30.5" width="12" height="4.5" rx="2" fill="${INK}"/><rect x="20.7" y="26.5" width="4.5" height="12.5" rx="2" fill="${INK}"/>
+    <circle cx="43" cy="29" r="3.8" fill="#ff6b8b" ${S}/><circle cx="50" cy="36" r="3.8" fill="#ffd34d" ${S}/>${hl(11,21,24,4,2,.5)}`,
+  polaroid:u=>`<defs>${lg(u+'a','#ffffff','#dfe3ff')}${lg(u+'b','#8fd3ff','#c7b8ff')}</defs>
+    <rect x="9" y="6" width="46" height="52" rx="5" fill="url(#${u}a)" ${S}/>
+    <rect x="14" y="11" width="36" height="32" rx="2.5" fill="url(#${u}b)" stroke="${INK}" stroke-width="1.6"/>
+    <circle cx="41" cy="20" r="4.2" fill="#ffe27a"/>
+    <path d="M14 43V34l10-9 9 9 6-5 11 9v5z" fill="#5fd3a8" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M18 50h20" stroke="#b9bde8" stroke-width="2.4" stroke-linecap="round"/>`,
+  console:u=>`<defs>${lg(u+'a','#d7c9ff','#9a82f5')}${lg(u+'b','#bfffd0','#63c987')}</defs>
+    <path d="M14 6h36a4 4 0 0 1 4 4v38a4 4 0 0 1-1 3l-5 6a4 4 0 0 1-3 1H14a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="url(#${u}a)" ${S}/>
+    <rect x="16" y="12" width="32" height="24" rx="3.5" fill="#4a4691" ${S}/><rect x="20" y="15.5" width="24" height="17" rx="1.5" fill="url(#${u}b)"/>
+    <path d="M23 20h8M23 24h14" stroke="#3a8f55" stroke-width="2" stroke-linecap="round"/>
+    <rect x="17" y="43.5" width="11" height="4" rx="2" fill="${INK}"/><rect x="20.5" y="40" width="4" height="11" rx="2" fill="${INK}"/>
+    <circle cx="40" cy="43" r="3.4" fill="#ff6b8b" ${S}/><circle cx="46" cy="39" r="3.4" fill="#ffd34d" ${S}/>`,
+  floppy:u=>`<defs>${lg(u+'a','#6a7bff','#2d3cc4')}</defs>
+    <path d="M8 8h42l6 6v42a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z" fill="url(#${u}a)" ${S}/>
+    <rect x="17" y="8" width="28" height="17" rx="2" fill="#dfe2f7" ${S}/><rect x="36" y="11" width="6" height="11" rx="1.5" fill="${INK}"/>
+    <rect x="13" y="33" width="38" height="25" rx="2.5" fill="#fff" ${S}/><path d="M18 40h28M18 46h28M18 52h18" stroke="#b9bde8" stroke-width="2" stroke-linecap="round"/>`,
+  glasses:u=>`<defs>${lg(u+'a','#5a4fd0','#1c1659')}</defs>
+    <path d="M29 28q3-4 6 0" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/><path d="M7 27 3 22M57 27l4-5" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M7 26h23v9a9 9 0 0 1-9 9h-5a9 9 0 0 1-9-9z" fill="url(#${u}a)" ${S}/><path d="M34 26h23v9a9 9 0 0 1-9 9h-5a9 9 0 0 1-9-9z" fill="url(#${u}a)" ${S}/>
+    <path d="M12 30l6-2M39 30l6-2" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>`,
+  bow:u=>`<defs>${lg(u+'a','#ffb0cf','#e8508f')}</defs>
+    <path d="M30 36 22 54l8-5zM34 36l8 18-8-5z" fill="#e8508f" ${S}/>
+    <path d="M32 32C22 14 6 14 6 28s16 14 26 4z" fill="url(#${u}a)" ${S}/><path d="M32 32C42 14 58 14 58 28s-16 14-26 4z" fill="url(#${u}a)" ${S}/>
+    <rect x="26" y="25" width="12" height="14" rx="5" fill="#ff7fb0" ${S}/>${hl(11,20,12,4,2,.55)}`,
+  crown:u=>`<defs>${lg(u+'a','#ffe98a','#f2a81d')}</defs>
+    <path d="M8 48V20l14 12 10-18 10 18 14-12v28z" fill="url(#${u}a)" ${S}/><rect x="8" y="46" width="48" height="9" rx="3.5" fill="#f2a81d" ${S}/>
+    <circle cx="32" cy="38" r="3.6" fill="#ff5f8d" ${S}/><circle cx="18" cy="40" r="3" fill="#6fb8ff" ${S}/><circle cx="46" cy="40" r="3" fill="#5fe3c0" ${S}/>
+    <circle cx="8" cy="19" r="3.2" fill="#fff6c8" ${S}/><circle cx="56" cy="19" r="3.2" fill="#fff6c8" ${S}/><circle cx="32" cy="13" r="3.2" fill="#fff6c8" ${S}/>${hl(12,33,14,4,2,.6)}`,
+  flower:u=>`<defs>${lg(u+'a','#ffc4dc','#ff6fa6')}${rg(u+'b','#fff2a8','#ffb21f')}</defs>
+    ${[0,72,144,216,288].map(a=>`<ellipse cx="32" cy="17" rx="9.5" ry="12.5" transform="rotate(${a} 32 32)" fill="url(#${u}a)" ${S}/>`).join('')}
+    <circle cx="32" cy="32" r="9" fill="url(#${u}b)" ${S}/><circle cx="29" cy="29" r="2.6" fill="#fff" opacity=".8"/>`,
+  lipstick:u=>`<defs>${lg(u+'a','#ff6b8b','#c01f55')}${lg(u+'b','#ffe98a','#e3a017')}</defs>
+    <path d="M24 32V18l9-11 7 5v20z" fill="url(#${u}a)" ${S}/><rect x="22" y="30" width="20" height="12" rx="2" fill="url(#${u}b)" ${S}/>
+    <rect x="20" y="40" width="24" height="18" rx="3" fill="#3b2f9a" ${S}/>${hl(24,44,4,10,2,.35)}`,
+  strawberry:u=>`<defs>${rg(u+'a','#ff8aa0','#e0244f')}</defs>
+    <path d="M32 59C11 47 6 29 15 22c6-4 12 0 17-1 5 1 11-3 17 1 9 7 4 25-17 37z" fill="url(#${u}a)" ${S}/>
+    <path d="M17 21l15-7 15 7-8 3-7-4-7 4z" fill="#5fd37a" ${S}/><path d="M32 14V7" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+    ${[[22,32],[32,30],[42,32],[27,41],[37,41],[32,50],[20,41]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.7" ry="2.5" fill="#ffe98a"/>`).join('')}
+    <ellipse cx="22" cy="28" rx="3" ry="5" transform="rotate(25 22 28)" fill="#fff" opacity=".45"/>`,
+  cherry:u=>`<defs>${rg(u+'a','#ff7f93','#c4153f')}</defs>
+    <path d="M22 36C24 20 32 12 42 7M43 38C42 24 42 14 42 7" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    <path d="M22 36C24 20 32 12 42 7M43 38C42 24 42 14 42 7" fill="none" stroke="#5fb86a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M42 8c6-6 14-3 15 2-6 3-12 2-15-2z" fill="#5fd37a" ${S}/>
+    <circle cx="21" cy="46" r="12" fill="url(#${u}a)" ${S}/><circle cx="44" cy="48" r="12" fill="url(#${u}a)" ${S}/>
+    <ellipse cx="17" cy="42" rx="3" ry="4.5" transform="rotate(25 17 42)" fill="#fff" opacity=".55"/><ellipse cx="40" cy="44" rx="3" ry="4.5" transform="rotate(25 40 44)" fill="#fff" opacity=".55"/>`,
+  boba:u=>`<defs>${lg(u+'a','#f3e2d2','#d9ae86')}${lg(u+'g','#ffffff','#d9d4ff')}</defs>
+    <rect x="33" y="3" width="6" height="22" rx="3" transform="rotate(12 36 14)" fill="#ff9cc2" ${S}/>
+    <path d="M15 21h34l-4 36q-13 4-26 0z" fill="url(#${u}g)" opacity=".92" ${S}/><path d="M17.500 31h29l-2.600 24q-12 3.400-23.800 0z" fill="url(#${u}a)"/>
+    ${[[23,51],[30,53],[37,52],[43,50],[27,46],[35,47]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.3" fill="#5a3a2e" stroke="${INK}" stroke-width="1"/>`).join('')}
+    <rect x="12" y="16" width="40" height="7" rx="3.5" fill="#fff" ${S}/>${hl(19,27,3.5,18,2,.6)}`,
+  lollipop:u=>`<defs>${rg(u+'a','#ffc0dd','#ec5d9d')}</defs>
+    <rect x="29.500" y="38" width="5" height="22" rx="2.500" fill="#fff" ${S}/><circle cx="32" cy="26" r="19" fill="url(#${u}a)" ${S}/>
+    <path d="M32 26a3 3 0 0 1 6 0 7 7 0 0 1-14 0 11 11 0 0 1 22 0 15 15 0 0 1-30 0" fill="none" stroke="#fff" stroke-width="3.200" stroke-linecap="round" opacity=".9"/>
+    <path d="M27 43l5 3 5-3-1 6h-8z" fill="#8fd3ff" ${S}/>`,
+  cake:u=>`<defs>${lg(u+'a','#fff4d6','#f6cf8c')}${lg(u+'b','#ffb3d1','#ff6fa6')}</defs>
+    <path d="M8 36h48v18a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="url(#${u}a)" ${S}/><path d="M8 46h48" stroke="#ff9cc2" stroke-width="3"/>
+    <path d="M8 32a4 4 0 0 1 4-4h40a4 4 0 0 1 4 4v8q-4 5-8 0-4 5-8 0-4 5-8 0-4 5-8 0-4 5-8 0z" fill="url(#${u}b)" ${S}/>
+    <circle cx="32" cy="22" r="6" fill="#e0244f" ${S}/><path d="M32 16q2-5 6-5" fill="none" stroke="#3a8f4d" stroke-width="2.400" stroke-linecap="round"/>${hl(13,31,14,3.500,2,.5)}`,
+  donut:u=>`<defs>${rg(u+'a','#f3c58f','#d98f4a')}${rg(u+'b','#ffc2dd','#ff6fa6')}</defs>
+    <path fill-rule="evenodd" d="M32 8a24 24 0 1 0 0 48 24 24 0 0 0 0-48zm0 15a9 9 0 1 1 0 18 9 9 0 0 1 0-18z" fill="url(#${u}a)" ${S}/>
+    <path fill-rule="evenodd" d="M32 11.500a20.500 20.500 0 1 0 0 41 20.500 20.500 0 0 0 0-41zm0 13.500a7 7 0 1 1 0 14 7 7 0 0 1 0-14z" fill="url(#${u}b)" ${S}/>
+    <g stroke-width="2.600" stroke-linecap="round"><path d="M21 22l3-2" stroke="#fff"/><path d="M42 21l3 2" stroke="#6fb8ff"/><path d="M45 36l3-1" stroke="#ffe27a"/><path d="M22 45l3 2" stroke="#5fe3c0"/><path d="M38 47l-3 2" stroke="#fff"/><path d="M17 34l-1-3" stroke="#ffe27a"/></g>`,
+  bear:u=>`<defs>${rg(u+'a','#d9a373','#a36a3c')}</defs>
+    <circle cx="15" cy="19" r="9" fill="url(#${u}a)" ${S}/><circle cx="49" cy="19" r="9" fill="url(#${u}a)" ${S}/><circle cx="15" cy="19" r="4.500" fill="#f3c9a4"/><circle cx="49" cy="19" r="4.500" fill="#f3c9a4"/>
+    <circle cx="32" cy="36" r="23" fill="url(#${u}a)" ${S}/><ellipse cx="32" cy="44" rx="10.500" ry="8" fill="#f6dcbf" ${S}/>
+    <ellipse cx="32" cy="40" rx="3.600" ry="2.800" fill="${INK}"/><path d="M32 43v3M28 47q4 3 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    ${eyes(33,9,3)}${cheeks(42,15)}`,
+  cat:u=>`<defs>${rg(u+'a','#ffc98a','#f08a3c')}</defs>
+    <path d="M10 30 12 6l17 11z" fill="url(#${u}a)" ${S}/><path d="M54 30 52 6 35 17z" fill="url(#${u}a)" ${S}/><path d="M15 24l1-10 8 5zM49 24l-1-10-8 5z" fill="#ffb0c6"/>
+    <ellipse cx="32" cy="36" rx="23" ry="20" fill="url(#${u}a)" ${S}/><path d="M32 17v6M26 18l1 5M38 18l-1 5" stroke="#c9631f" stroke-width="2.400" stroke-linecap="round"/>
+    ${eyes(35,9,3.200)}<path d="M29.500 42h5l-2.500 3z" fill="#ff7fa0" ${S}/><path d="M32 45q-2 4-6 3M32 45q2 4 6 3" fill="none" stroke="${INK}" stroke-width="1.800" stroke-linecap="round"/>
+    <path d="M13 40l-8-2M13 44l-8 2M51 40l8-2M51 44l8 2" stroke="${INK}" stroke-width="1.600" stroke-linecap="round"/>${cheeks(43,15)}`,
+  bunny:u=>`<defs>${lg(u+'a','#ffffff','#e6e1ff')}</defs>
+    <ellipse cx="22" cy="17" rx="7" ry="15" transform="rotate(-8 22 17)" fill="url(#${u}a)" ${S}/><ellipse cx="42" cy="17" rx="7" ry="15" transform="rotate(8 42 17)" fill="url(#${u}a)" ${S}/>
+    <ellipse cx="22" cy="18" rx="3.400" ry="10" transform="rotate(-8 22 18)" fill="#ffb0c6"/><ellipse cx="42" cy="18" rx="3.400" ry="10" transform="rotate(8 42 18)" fill="#ffb0c6"/>
+    <ellipse cx="32" cy="42" rx="21" ry="18" fill="url(#${u}a)" ${S}/>${eyes(40,8,2.800)}
+    <path d="M29.500 45h5l-2.500 3z" fill="#ff7fa0" ${S}/><path d="M32 48q-2 3-5 2M32 48q2 3 5 2" fill="none" stroke="${INK}" stroke-width="1.800" stroke-linecap="round"/>${cheeks(46,14)}`,
+  chick:u=>`<defs>${rg(u+'a','#fff3a0','#ffc933')}</defs>
+    <path d="M26 56l-2 5M32 57v5M38 56l2 5" stroke="#f08a3c" stroke-width="3" stroke-linecap="round"/>
+    <path d="M32 4c-3 0-4 3-3 5 2-1 3-1 3-1s1 0 3 1c1-2 0-5-3-5z" fill="#ffc933" ${S}/>
+    <circle cx="32" cy="35" r="23" fill="url(#${u}a)" ${S}/><path d="M28 40h8l-4 6z" fill="#ff9a3c" ${S}/>${eyes(34,9,3)}${cheeks(42,16)}
+    <path d="M8 38q-5 6 2 11q4-4 2-9z" fill="#ffd95a" ${S}/><path d="M56 38q5 6-2 11q-4-4-2-9z" fill="#ffd95a" ${S}/>`,
+  butterfly:u=>`<defs>${lg(u+'a','#d9c9ff','#8c6cf2')}${lg(u+'b','#ffc4dc','#ff6fa6')}</defs>
+    <path d="M32 28C24 6 6 8 7 24c1 10 12 12 25 4z" fill="url(#${u}a)" ${S}/><path d="M32 28C40 6 58 8 57 24c-1 10-12 12-25 4z" fill="url(#${u}a)" ${S}/>
+    <path d="M32 34C22 34 12 38 15 49c3 9 14 5 17-9z" fill="url(#${u}b)" ${S}/><path d="M32 34C42 34 52 38 49 49c-3 9-14 5-17-9z" fill="url(#${u}b)" ${S}/>
+    <circle cx="17" cy="21" r="3.200" fill="#fff" opacity=".8"/><circle cx="47" cy="21" r="3.200" fill="#fff" opacity=".8"/>
+    <rect x="29.500" y="20" width="5" height="28" rx="2.500" fill="${INK}"/><path d="M31 21q-3-8-8-9M33 21q3-8 8-9" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`,
+  heart:u=>`<defs>${rg(u+'a','#ff9cb8','#e01f5c')}</defs>
+    <path d="M32 57C9 41 5 24 16 15c7-5 14-1 16 6 2-7 9-11 16-6 11 9 7 26-16 42z" fill="url(#${u}a)" ${S}/>
+    <path d="M15 25q1-6 7-8" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" opacity=".7"/>`,
+  sparkles:u=>`<defs>${lg(u+'a','#fff6b0','#ffc933')}</defs>
+    <path d="M30 4l6 20 20 6-20 6-6 20-6-20-20-6 20-6z" fill="url(#${u}a)" ${S}/>
+    <path d="M50 6l2.400 6.600L59 15l-6.600 2.400L50 24l-2.400-6.600L41 15l6.600-2.400z" fill="#ffe98a" ${S}/><path d="M12 44l2 5.400 5.400 2-5.400 2-2 5.400-2-5.400-5.400-2 5.400-2z" fill="#ffe98a" ${S}/>`,
+  star:u=>`<defs>${lg(u+'a','#fff2a0','#ffb81f')}</defs>
+    <path d="M32 5l8.200 17.600 19.300 2.300-14.200 13.200 3.800 19.100L32 47.800 14.900 57.200l3.800-19.100L4.500 24.900l19.300-2.300z" fill="url(#${u}a)" ${S}/>
+    <path d="M22 24l5-4" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>`,
+  rainbow:u=>`<g fill="none"><g stroke="${INK}" stroke-width="8.500"><path d="M7 46a25 25 0 0 1 50 0"/><path d="M12.500 46a19.500 19.500 0 0 1 39 0"/><path d="M18 46a14 14 0 0 1 28 0"/><path d="M23.500 46a8.500 8.500 0 0 1 17 0"/></g>
+    <g stroke-width="5.500"><path d="M7 46a25 25 0 0 1 50 0" stroke="#ff6b8b"/><path d="M12.500 46a19.500 19.500 0 0 1 39 0" stroke="#ffc933"/><path d="M18 46a14 14 0 0 1 28 0" stroke="#5fe3c0"/><path d="M23.500 46a8.500 8.500 0 0 1 17 0" stroke="#6fb8ff"/></g></g>
+    <g ${S} fill="#fff"><circle cx="9" cy="48" r="7.500"/><circle cx="18" cy="52" r="6.500"/><circle cx="55" cy="48" r="7.500"/><circle cx="46" cy="52" r="6.500"/></g>`,
+  cloud:u=>`<defs>${lg(u+'a','#ffffff','#cfe0ff')}</defs>
+    <path d="M18 50a11 11 0 0 1-1-22 14 14 0 0 1 27-3 12 12 0 0 1 2 25z" fill="url(#${u}a)" ${S}/>${eyes(38,7,2.600)}
+    <path d="M30 42q3 3 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>${cheeks(42,12,'#ffa7c1')}`,
+  balloon:u=>`<defs>${rg(u+'a','#ff9cb8','#e01f5c')}</defs>
+    <path d="M32 46q-6 6 0 10t0 8" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+    <path d="M32 4c-11 0-18 8-18 18 0 11 9 21 18 24 9-3 18-13 18-24C50 12 43 4 32 4z" fill="url(#${u}a)" ${S}/>
+    <path d="M28 47l4-3 4 3z" fill="#e01f5c" ${S}/><ellipse cx="23" cy="17" rx="4" ry="7" transform="rotate(25 23 17)" fill="#fff" opacity=".55"/>`,
+  gift:u=>`<defs>${lg(u+'a','#9ff2dc','#2eb995')}${lg(u+'b','#ffb3d1','#e8508f')}</defs>
+    <path d="M32 22C22 6 8 12 14 20c3 3 12 2 18 2zM32 22C42 6 56 12 50 20c-3 3-12 2-18 2z" fill="url(#${u}b)" ${S}/>
+    <rect x="9" y="30" width="46" height="27" rx="4" fill="url(#${u}a)" ${S}/><rect x="6" y="21" width="52" height="11" rx="3.500" fill="#7fe8cc" ${S}/>
+    <rect x="27.500" y="21" width="9" height="36" fill="url(#${u}b)" ${S}/>${hl(12,34,5,16,2.500,.45)}`,
+  letter:u=>`<defs>${lg(u+'a','#fffbea','#f6e3b8')}${lg(u+'b','#fff6dc','#eed59c')}</defs>
+    <rect x="5" y="13" width="54" height="38" rx="5" fill="url(#${u}a)" ${S}/><path d="M5 17l27 19 27-19" fill="url(#${u}b)" ${S}/>
+    <path transform="translate(32 38) scale(.3) translate(-32 -36)" d="M32 57C9 41 5 24 16 15c7-5 14-1 16 6 2-7 9-11 16-6 11 9 7 26-16 42z" fill="#ff5f8d" stroke="${INK}" stroke-width="6.500" stroke-linejoin="round"/>`
+};
+const stickerInner = (id,u)=> ART[id] ? ART[id](u) : `<text x="32" y="46" font-size="40" text-anchor="middle">${esc(id)}</text>`;
+let svgN = 0;
+function stickerSVG(id, size=44){
+  const u = 'k'+(++svgN)+'_';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 74 74" width="${size}" height="${size}" aria-hidden="true"><defs>${OUTLINE(u+'o',2.4)}</defs><g filter="url(#${u}o)">${stickerInner(id,u)}</g></svg>`;
+}
+
+const STICKERS = [
+  ['Foto y música', ['camera','mic','headphones','disco','gamepad','polaroid','console','floppy']],
+  ['Looks',         ['glasses','bow','crown','flower','lipstick']],
+  ['Dulces',        ['strawberry','cherry','boba','lollipop','cake','donut']],
+  ['Animalitos',    ['bear','cat','bunny','chick','butterfly']],
+  ['Vibras',        ['heart','sparkles','star','rainbow','cloud','balloon','gift','letter']]
+];
+const BADGES = ['star','heart','strawberry','flower','bear','cat','bow','crown','cherry','butterfly','rainbow','disco'];
+
+/* ===================== LA CÁPSULA (SVG) ===================== */
+const PRESETS = [
+  {label:'Recuerdos', items:[['floppy',214,166,70,-12],['letter',262,146,96,-6],['polaroid',342,142,108,6],['star',428,172,70,16]]},
+  {label:'Retro',     items:[['console',225,150,108,-6],['floppy',298,172,76,8],['disco',362,148,92,0],['gamepad',432,172,80,-10]]},
+  {label:'Música',    items:[['headphones',222,152,100,-6],['mic',298,148,100,8],['disco',372,148,92,-4],['heart',436,176,56,12]]},
+  {label:'Cute',      items:[['bear',222,152,100,-6],['heart',292,178,62,8],['rainbow',350,146,104,0],['cherry',428,164,76,10]]}
+];
+
+function plaqueLines(name){
+  const tr = l => l.length>16 ? l.slice(0,15)+'…' : l;
+  name = String(name||'').trim() || 'Mi cápsula';
+  let lines = [name];
+  const words = name.split(/\s+/);
+  if (name.length>9 && words.length>1){
+    let best=null;
+    for (let i=1;i<words.length;i++){ const a=words.slice(0,i).join(' '), b=words.slice(i).join(' '); const m=Math.max(a.length,b.length); if(!best||m<best.m) best={m,l:[a,b]}; }
+    lines = best.l;
+  }
+  lines = lines.map(tr);
+  const longest = Math.max(...lines.map(l=>l.length));
+  const size = Math.max(8, Math.min(lines.length>1?17:20, 72/(longest*0.58)));
+  return {lines, size};
+}
+
+function capsuleSVG(t, preset=0, badge='star', o={}){
+  const w = o.w || 320, showText = o.text!==false, u = 'c'+(++svgN)+'_';
+  const P = PRESETS[preset] || PRESETS[0];
+  const items = P.items.map(([id,cx,cy,s,r],i)=>`<g transform="translate(${cx} ${cy}) rotate(${r}) scale(${s/64}) translate(-32 -32)" filter="url(#${u}io)">${stickerInner(id,u+'i'+i+'_')}</g>`).join('');
+  const pl = plaqueLines(o.name), lh = pl.size+3, y0 = 140 - (pl.lines.length-1)*lh/2;
+  const txt = showText ? pl.lines.map((ln,i)=>`<text x="556" y="${(y0+i*lh).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="${pl.size.toFixed(1)}" fill="#2f2b6e">${esc(ln)}</text>`).join('') : '';
+  const sp = (x,y,s,c='#fff')=>`<path d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" transform="translate(${x} ${y}) scale(${s})" fill="${c}" opacity=".92"/>`;
+  const ring = x=>`<rect x="${x}" y="62" width="30" height="176" fill="url(#${u}m)"/><rect x="${x}" y="62" width="30" height="176" fill="#2b2a80" opacity=".3"/>
+    <path d="M${x} 62v176M${x+30} 62v176" stroke="#1e1a63" stroke-width="3"/>
+    <circle cx="${x+15}" cy="86" r="5" fill="#9091c4" stroke="#1e1a63" stroke-width="2"/><circle cx="${x+15}" cy="214" r="5" fill="#9091c4" stroke="#1e1a63" stroke-width="2"/>
+    <circle cx="${x+14}" cy="85" r="1.600" fill="#fff" opacity=".8"/><circle cx="${x+14}" cy="213" r="1.600" fill="#fff" opacity=".8"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="${w}" height="${Math.round(w*300/640)}" role="img" aria-label="Cápsula del tiempo${o.name?': '+esc(o.name):''}">
+  <defs>
+    <clipPath id="${u}p"><rect x="20" y="62" width="600" height="176" rx="88"/></clipPath>
+    <clipPath id="${u}g"><rect x="162" y="82" width="316" height="136" rx="26"/></clipPath>
+    <linearGradient id="${u}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f7ff"/><stop offset=".45" stop-color="#cfd0ec"/><stop offset="1" stop-color="#8d8ec0"/></linearGradient>
+    <linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.glass1}"/><stop offset="1" stop-color="${t.glass2}"/></linearGradient>
+    <linearGradient id="${u}q" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceefb"/><stop offset="1" stop-color="#b3b5da"/></linearGradient>
+    <radialGradient id="${u}r"><stop offset="0" stop-color="${t.glow}" stop-opacity=".65"/><stop offset="1" stop-color="${t.glow}" stop-opacity="0"/></radialGradient>
+    ${OUTLINE(u+'io',1.8)}${OUTLINE(u+'bo',2.6)}
+  </defs>
+  <ellipse cx="320" cy="150" rx="312" ry="140" fill="url(#${u}r)" opacity=".4"/>
+  <ellipse cx="320" cy="262" rx="292" ry="24" fill="url(#${u}r)"/>
+  <g clip-path="url(#${u}p)">
+    <rect x="20" y="62" width="140" height="176" fill="url(#${u}m)"/>
+    <rect x="480" y="62" width="140" height="176" fill="url(#${u}m)"/>
+    <rect x="150" y="62" width="340" height="176" fill="url(#${u}s)"/>
+    <rect x="162" y="82" width="316" height="136" rx="26" fill="#0a0838" opacity=".38"/>
+    <g clip-path="url(#${u}g)">${items}</g>
+    <rect x="162" y="82" width="316" height="136" rx="26" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
+    <rect x="182" y="90" width="150" height="9" rx="4.500" fill="#fff" opacity=".55"/><rect x="344" y="90" width="96" height="9" rx="4.500" fill="#fff" opacity=".4"/>
+    <rect x="170" y="108" width="7" height="60" rx="3.500" fill="#fff" opacity=".3"/><rect x="186" y="208" width="270" height="4" rx="2" fill="#fff" opacity=".2"/>
+    ${ring(136)}${ring(474)}
+    <ellipse cx="72" cy="106" rx="38" ry="20" transform="rotate(-24 72 106)" fill="#fff" opacity=".55"/>
+    <ellipse cx="560" cy="84" rx="34" ry="11" transform="rotate(-8 560 84)" fill="#fff" opacity=".4"/>
+  </g>
+  <rect x="20" y="62" width="600" height="176" rx="88" fill="none" stroke="#1e1a63" stroke-width="6"/>
+  <g filter="url(#${u}bo)" transform="translate(82 152) scale(${74/64}) translate(-32 -32)">${stickerInner(badge,u+'b_')}</g>
+  <rect x="508" y="106" width="96" height="88" rx="12" fill="url(#${u}q)" stroke="#5d5fa6" stroke-width="3"/>
+  <g fill="#8788b8" stroke="#5d5fa6" stroke-width="1.500"><circle cx="518" cy="116" r="3"/><circle cx="594" cy="116" r="3"/><circle cx="518" cy="184" r="3"/><circle cx="594" cy="184" r="3"/></g>
+  ${txt}
+  <g fill="none" stroke="#2f2b6e" stroke-width="2.400" stroke-linecap="round"><circle cx="556" cy="176" r="8.500"/><path d="M556 170.500v6l4 2.500"/><path d="M524 176h14M574 176h14" opacity=".6"/></g>
+  ${sp(30,40,.9)}${sp(612,48,.7,t.glass1)}${sp(604,272,.8)}${sp(36,266,.6,t.glass1)}${sp(330,24,.55)}
+</svg>`;
+}
+
+/* ===================== estructura común ===================== */
+function topbar(){
+  const logo = h('img',{src:CONFIG.logoUrl,alt:CONFIG.brand});
+  logo.addEventListener('error',()=>logo.remove());
+  const nav = h('nav',{});
+  if (state.token) nav.append(h('button',{class:'btn sm white',onclick:showDashboard},'Mis cápsulas'));
+  return h('header',{class:'top'},
+    h('button',{class:'brand',onclick:()=> state.token ? showDashboard() : showLanding(),'aria-label':'Inicio'}, logo, h('span',{}, CONFIG.appName)),
+    nav);
+}
+function footer(){ return h('p',{class:'foot'}, `Hecho con 💖 por ${CONFIG.brand}`); }
+function page(content, narrow){ return h('div',{class:'wrap'+(narrow?' narrow':'')}, topbar(), content, footer()); }
+
+/* ===================== modal ===================== */
+function openSheet(title, sub, body, {onClose}={}){
+  const close = ()=>{ overlay.remove(); document.body.style.overflow=''; onClose && onClose(); };
+  const sheet = h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},
+    h('button',{class:'x',onclick:close,'aria-label':'Cerrar'},'✕'),
+    h('h2',{},title), sub ? h('p',{class:'sub'},sub) : null, body);
+  const overlay = h('div',{class:'overlay',onclick:e=>{ if(e.target===overlay) close(); }}, sheet);
+  modalRoot.append(overlay); document.body.style.overflow='hidden';
+  return {close, sheet};
+}
+function closeAllSheets(){ modalRoot.replaceChildren(); document.body.style.overflow=''; }
+
+/* ===================== LANDING ===================== */
+function showLanding(){
+  history.replaceState(null,'','/');
+  const t = theme('sky');
+  const hero = h('section',{class:'hero'},
+    h('div',{},
+      h('h1',{},'Guarda mensajes para tu yo del futuro'),
+      h('p',{class:'lead'},'Crea tu cápsula, compártela en tus historias y deja que tus amigos la llenen de mensajes, stickers y fotos. Se abre en la fecha que tú elijas.'),
+      h('div',{class:'acts'}, h('button',{class:'btn',onclick:startCreate},'✨ Crear mi cápsula'))),
+    h('div',{class:'art space card',style:skyStyle(t)}, h('div',{class:'bob',html:capsuleSVG(t,0,'heart',{w:560,name:'Para mi yo del futuro'})})));
+  const steps = h('section',{class:'steps'},
+    step('palette','Diséñala','Elige el color del cristal, lo que guarda por dentro, tu pin y la fecha en que se abre.'),
+    step('phone','Compártela','Un toque y queda lista para tus historias de Instagram o WhatsApp.'),
+    step('letter','Recibe cariño','Tus amigos dejan mensajes, stickers y fotos. Nadie los lee hasta la fecha.'));
+  mount(page([hero,steps]));
+}
+const ICONS = {palette:'flower', phone:'camera', letter:'letter'};
+function step(ic,t,p){ return h('div',{class:'step card'}, h('div',{class:'ico',html:stickerSVG(ICONS[ic],56)}), h('h3',{},t), h('p',{},p)); }
+
+function startCreate(){ state.token ? showEditor(null) : showAuth('signup', ()=>showEditor(null)); }
+
+/* ===================== REGISTRO (nombre y apellido) ===================== */
+function showAuth(_mode, after){
+  const nombre = h('input',{type:'text',id:'nm',autocomplete:'given-name',maxlength:40,placeholder:'Tu correo'});
+  const apellido = h('input',{type:'text',id:'ap',autocomplete:'family-name',maxlength:40,placeholder:'Tu contraseña'});
+  const err = h('p',{class:'err',role:'alert'});
+  const go = h('button',{class:'btn block',type:'submit',style:{marginTop:'14px'}},'Continuar');
+  const form = h('form',{novalidate:true,onsubmit:async e=>{
+    e.preventDefault(); err.textContent=''; go.disabled=true; go.textContent='Un momento…';
+    try{
+      const r = await api('/auth/signup',{method:'POST',body:{nombre:nombre.value,apellido:apellido.value}});
+      setSession(r.token, r.user.nombre);
+      // copia del registro en Netlify Forms (no bloquea si falla)
+      fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:new URLSearchParams({'form-name':'registro',nombre:r.user.nombre,apellido:r.user.apellido}).toString()}).catch(()=>{});
+      toast('¡Listo! 🎉');
+      after ? after() : showDashboard();
+    }catch(ex){ err.textContent = ex.message; go.disabled=false; go.textContent='Continuar'; }
+  }},
+    h('label',{class:'lbl',for:'nm'},'Nombre'), nombre,
+    h('label',{class:'lbl',for:'ap'},'Apellido'), apellido,
+    err, go,
+    h('p',{class:'hint',style:{textAlign:'center',marginTop:'12px'}},'Guardamos tu nombre y apellido para identificar tus cápsulas. Tus cápsulas quedan guardadas en este dispositivo.'));
+  mount(page(h('div',{class:'card'},
+    h('h2',{style:{fontSize:'30px'}},'¿Cómo te llamas?'),
+    h('p',{class:'hint',style:{marginBottom:'4px',fontSize:'15px'}},'Solo necesitamos tu nombre y apellido para crear tu cápsula.'),
+    form), true));
+}
+
+/* ===================== MIS CÁPSULAS ===================== */
+async function showDashboard(){
+  if (!state.token) return showLanding();
+  history.replaceState(null,'','/');
+  const list = h('div',{class:'list'}, h('p',{class:'hint'},'Cargando…'));
+  mount(page([
+    h('div',{class:'page-title'}, h('div',{}, h('h2',{},'Mis cápsulas'), state.name ? h('p',{},'Hola, '+state.name+' 👋') : null), h('button',{class:'btn',onclick:()=>showEditor(null)},'＋ Nueva cápsula')),
+    list]));
+  try{
+    const r = await api('/me');
+    if (!r.capsules.length){
+      list.replaceWith(h('div',{class:'card empty'}, h('div',{class:'big',html:stickerSVG('cloud',90)}), h('h3',{},'Aún no tienes cápsulas'),
+        h('p',{class:'hint',style:{margin:'6px 0 16px'}},'Crea la primera y compártela con tus amigos.'),
+        h('button',{class:'btn',onclick:()=>showEditor(null)},'✨ Crear mi cápsula')));
+      return;
+    }
+    list.replaceChildren(...r.capsules.map(cardFor));
+  }catch(ex){
+    if (!state.token) return showAuth('signup');
+    list.replaceChildren(h('p',{class:'err'},ex.message));
+  }
+}
+function cardFor(c){
+  const t = theme(c.theme);
+  const meta = c.opened ? `Abierta · ${c.count} mensajes` : `${c.count} mensajes 🔒 · faltan ${daysLeft(c.openAt)} días`;
+  return h('div',{class:'card mini'},
+    h('div',{class:'thumb space art',style:skyStyle(t),html:capsuleSVG(t,c.face,c.badge,{w:300,name:c.name})}),
+    h('div',{},
+      h('h3',{},c.name),
+      h('p',{class:'meta'},meta),
+      h('div',{class:'acts'},
+        h('button',{class:'btn sm',onclick:()=>showShare(c)},'Compartir'),
+        h('button',{class:'btn sm white',onclick:()=>{ location.href='/c/'+c.id; }},'Ver'),
+        h('button',{class:'btn sm white',onclick:()=>showEditor(c)},'Editar'),
+        h('button',{class:'linkbtn',onclick:async()=>{
+          if(!confirm(`¿Eliminar "${c.name}" y todos sus mensajes? No se puede deshacer.`)) return;
+          try{ await api('/capsules/'+c.id,{method:'DELETE'}); toast('Cápsula eliminada'); showDashboard(); }catch(ex){ toast(ex.message); }
+        }},'Eliminar'))));
+}
+
+/* ===================== EDITOR ===================== */
+function showEditor(existing){
+  if (!state.token) return showAuth('signup', ()=>showEditor(existing));
+  const d = existing ? {...existing} : {
+    name:'Mi cápsula', owner:'', message:DEFAULT_MSG, theme:'sky', face:0, badge:'star',
+    openAt: new Date(new Date().getFullYear(), new Date().getMonth()+1, new Date().getDate()).getTime()
+  };
+  if (!ART[d.badge]) d.badge = 'star';          // cápsulas viejas con emoji
+  const stage = h('div',{class:'stage space'});
+  const bubble = h('div',{class:'bubble'});
+  const art = h('div',{class:'art bob'});
+  const title = h('h1',{class:'cap-title'});
+  const pill = h('div',{class:'pill'});
+  stage.append(bubble, art, title, pill);
+  function paint(){
+    const t = theme(d.theme);
+    stage.setAttribute('style', skyStyle(t));
+    bubble.textContent = d.message || DEFAULT_MSG;
+    art.innerHTML = capsuleSVG(t,d.face,d.badge,{w:420,name:d.name});
+    title.textContent = d.name || 'Mi cápsula';
+    pill.textContent = '🔒 Se abre el ' + fmtDate(d.openAt);
+  }
+
+  const name = h('input',{type:'text',maxlength:40,value:d.name,oninput:e=>{d.name=e.target.value;paint();}});
+  const owner = h('input',{type:'text',maxlength:30,value:d.owner,placeholder:'Cómo te dicen tus amigos',oninput:e=>{d.owner=e.target.value;}});
+  const msg = h('input',{type:'text',maxlength:120,value:d.message,oninput:e=>{d.message=e.target.value;paint();}});
+  const date = h('input',{type:'date',value:localInputValue(d.openAt),min:localInputValue(Date.now()),oninput:e=>{ if(e.target.value){ d.openAt=inputToMs(e.target.value); paint(); } }});
+
+  const press = (group, btn) => { group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false')); btn.setAttribute('aria-pressed','true'); };
+  const swatches = h('div',{class:'swatches'}, THEMES.map(t=>h('button',{class:'sw',type:'button','aria-label':t.label,title:t.label,style:{background:`linear-gradient(160deg,${t.glass1},${t.glass2})`},'aria-pressed':String(t.id===d.theme),
+    onclick:e=>{ d.theme=t.id; press(swatches,e.currentTarget); paint(); }})));
+  const presets = h('div',{class:'picks'}, PRESETS.map((p,i)=>h('button',{class:'chip',type:'button','aria-pressed':String(i===d.face),
+    onclick:e=>{ d.face=i; press(presets,e.currentTarget); paint(); }},p.label)));
+  const badges = h('div',{class:'picks'}, BADGES.map(b=>h('button',{class:'pick',type:'button','aria-label':'Pin '+b,'aria-pressed':String(b===d.badge),html:stickerSVG(b,38),
+    onclick:e=>{ d.badge=b; press(badges,e.currentTarget); paint(); }})));
+
+  const err = h('p',{class:'err',role:'alert'});
+  const save = h('button',{class:'btn block',style:{marginTop:'16px'},onclick:async()=>{
+    err.textContent=''; save.disabled=true; const old=save.textContent; save.textContent='Guardando…';
+    try{
+      const body = {name:d.name,owner:d.owner,message:d.message,theme:d.theme,face:d.face,badge:d.badge,openAt:d.openAt};
+      const cap = existing ? await api('/capsules/'+existing.id,{method:'PUT',body}) : await api('/capsules',{method:'POST',body});
+      showShare(cap, !existing);
+    }catch(ex){ err.textContent = ex.message; save.disabled=false; save.textContent=old; }
+  }}, existing ? '💾 Guardar cambios' : '✨ Crear mi cápsula');
+
+  const controls = h('div',{class:'card'},
+    h('h2',{style:{fontSize:'26px'}}, existing ? 'Edita tu cápsula' : 'Diseña tu cápsula'),
+    h('label',{class:'lbl'},'Nombre de la cápsula (va en la placa)'), name,
+    h('label',{class:'lbl'},'Tu nombre ',h('small',{},'(opcional, se ve al compartir)')), owner,
+    h('label',{class:'lbl'},'Mensaje para tus amigos'), msg,
+    h('label',{class:'lbl'},'Color del cristal'), swatches,
+    h('label',{class:'lbl'},'Lo que guarda por dentro'), presets,
+    h('label',{class:'lbl'},'Tu pin'), badges,
+    h('label',{class:'lbl'},'Se abre el'), date,
+    h('p',{class:'hint'},'Hasta esa fecha nadie puede leer los mensajes, ni tú.'),
+    err, save,
+    h('div',{style:{textAlign:'center',marginTop:'8px'}}, h('button',{class:'linkbtn',onclick:showDashboard},'Cancelar')));
+
+  paint();
+  mount(page(h('div',{class:'editor'}, h('div',{class:'preview'},stage), controls)));
+}
+
+/* ===================== COMPARTIR ===================== */
+async function showShare(cap, justCreated){
+  history.replaceState(null,'','/');
+  const t = theme(cap.theme);
+  const link = shareUrl(cap);
+  const text = `${cap.message} 💌`;
+  // generamos la imagen para historias ya, para que el clic de compartir sea inmediato
+  let story = null;
+  const storyReady = makeStory(cap).then(b=>{ story=b; return b; }).catch(()=>null);
+
+  const status = h('p',{class:'hint',style:{textAlign:'center'}},'Preparando tu imagen para historias…');
+  storyReady.then(b=>{ status.textContent = b ? 'Tu imagen para historias está lista ✨' : 'No pude crear la imagen, pero el link funciona'; });
+
+  const btn = (cls,label,fn)=>h('button',{class:'btn '+cls,onclick:fn},label);
+  const body = h('div',{},
+    h('div',{class:'space art',style:skyStyle(t)+'border-radius:24px;padding:14px 6px 6px',html:capsuleSVG(t,cap.face,cap.badge,{w:420,name:cap.name})}),
+    h('div',{class:'share-grid'},
+      btn('ig','📸 Historia de Instagram',()=>shareInstagram(cap,link,()=>story,storyReady)),
+      btn('wa','💬 WhatsApp',()=>openNet(`https://wa.me/?text=${encodeURIComponent(text+' '+link)}`,link)),
+      btn('fb','👍 Facebook',()=>openNet(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`,link)),
+      btn('xx','𝕏 X (Twitter)',()=>openNet(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`,link)),
+      btn('tg','✈️ Telegram',()=>openNet(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`,link)),
+      btn('white','🔗 Copiar link',async()=>{ toast((await copyText(link)) ? 'Link copiado 📋' : 'No pude copiar, selecciónalo a mano'); })),
+    status,
+    h('div',{class:'ctas',style:{marginTop:'10px'}},
+      h('button',{class:'btn sm white',onclick:()=>{ location.href='/c/'+cap.id; }},'Ver mi cápsula'),
+      h('button',{class:'btn sm white',onclick:()=>{ closeAllSheets(); showDashboard(); }},'Mis cápsulas')));
+
+  if (navigator.share) body.insertBefore(h('div',{style:{textAlign:'center',marginBottom:'6px'}},
+    h('button',{class:'linkbtn',onclick:async()=>{ try{ await copyText(link); await navigator.share({title:cap.name,text,url:link}); }catch{} }},'Más opciones…')), status);
+
+  mount(page(h('div',{class:'cap-page'}, h('h2',{style:{fontSize:'34px',marginBottom:'6px'}}, justCreated ? '¡Tu cápsula está lista! 🎉' : 'Compártela'),
+    h('p',{class:'hint',style:{marginBottom:'16px',fontSize:'15px'}},'Súbela a tus historias y pídele a tus amigos que la llenen.'), h('div',{class:'card',style:{maxWidth:'520px',margin:'0 auto'}},body))));
+}
+function openNet(url, link){ copyText(link); window.open(url,'_blank','noopener'); }
+
+async function shareInstagram(cap, link, getStory, storyReady){
+  copyText(link); // el link queda en el portapapeles para pegarlo como sticker
+  let blob = getStory() || await storyReady;
+  if (!blob){ toast('Link copiado 📋 (no pude crear la imagen)'); return; }
+  const file = new File([blob], `capsula-${cap.id}.png`, {type:'image/png'});
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let shared = false;
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:cap.name}); shared = true; }
+    catch(e){ if (e && e.name==='AbortError') return; }
+  }
+  if (!shared){
+    const a = h('a',{href:URL.createObjectURL(blob),download:`capsula-${cap.id}.png`}); document.body.append(a); a.click(); a.remove();
+    if (isMobile) setTimeout(()=>{ location.href='instagram://story-camera'; }, 900);
+  }
+  openSheet('Casi listo 📸','Sigue estos pasos en Instagram:',
+    h('div',{},
+      h('ol',{class:'steps-list'},
+        h('li',{}, shared ? 'Elige Instagram → Historias en el menú de compartir.' : 'Agrega la imagen que se descargó a tu historia.'),
+        h('li',{},'Toca el sticker 🔗 Enlace y pega el link (ya está copiado).'),
+        h('li',{},'¡Publica! Quien toque el link llegará a tu cápsula.')),
+      h('p',{class:'hint',style:{marginTop:'8px'}}, isMobile ? '' : 'Tip: desde la computadora solo se descarga la imagen. Para publicar en historias abre esta página desde tu celular.'),
+      h('div',{class:'ctas'}, h('button',{class:'btn sm white',onclick:async()=>toast((await copyText(link))?'Link copiado 📋':'No pude copiar')},'Copiar link otra vez'))));
+}
+
+/* ===================== IMAGEN PARA HISTORIAS (1080×1920) ===================== */
+function rr(x, X, Y, W, H, R){ x.beginPath(); x.moveTo(X+R,Y); x.arcTo(X+W,Y,X+W,Y+H,R); x.arcTo(X+W,Y+H,X,Y+H,R); x.arcTo(X,Y+H,X,Y,R); x.arcTo(X,Y,X+W,Y,R); x.closePath(); }
+function wrapLines(x, text, maxW){
+  const words = text.split(/\s+/), lines=[]; let cur='';
+  for (const w of words){ const test = cur ? cur+' '+w : w; if (x.measureText(test).width>maxW && cur){ lines.push(cur); cur=w; } else cur=test; }
+  if (cur) lines.push(cur); return lines;
+}
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+const svgImg = svg => loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
+
+async function makeStory(cap){
+  const t = theme(cap.theme), W=1080, H=1920;
+  const c = document.createElement('canvas'); c.width=W; c.height=H; const x = c.getContext('2d');
+  try{ await Promise.all([document.fonts.load('700 70px Fredoka'), document.fonts.load('800 40px Nunito')]); }catch{}
+  const FD = "Fredoka, 'Nunito', sans-serif", FB = "Nunito, system-ui, sans-serif";
+
+  // cielo nocturno con brillo del color elegido
+  const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b0a3a'); g.addColorStop(.55,'#14115a'); g.addColorStop(1,t.deep);
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+  const rgd = x.createRadialGradient(540,1010,40,540,1010,780); rgd.addColorStop(0,t.glow+'88'); rgd.addColorStop(1,t.glow+'00');
+  x.fillStyle = rgd; x.fillRect(0,0,W,H);
+
+  // estrellas (posición estable por cápsula)
+  let seed = 0; for (const ch of cap.id) seed = (seed*31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = ()=>{ seed = (seed*1664525 + 1013904223)>>>0; return seed/4294967296; };
+  x.fillStyle = '#fff';
+  for (let i=0;i<110;i++){ x.globalAlpha = .3+rnd()*.7; x.beginPath(); x.arc(rnd()*W, rnd()*H, rnd()*2.6+.6, 0, 7); x.fill(); }
+  const spark = (cx,cy,s,a)=>{ x.globalAlpha=a; x.beginPath(); x.moveTo(cx,cy-s); x.quadraticCurveTo(cx,cy,cx+s,cy); x.quadraticCurveTo(cx,cy,cx,cy+s); x.quadraticCurveTo(cx,cy,cx-s,cy); x.quadraticCurveTo(cx,cy,cx,cy-s); x.fill(); };
+  for (let i=0;i<16;i++) spark(rnd()*W, rnd()*H, 14+rnd()*22, .5+rnd()*.5);
+  x.globalAlpha = 1;
+
+  // stickers decorativos detrás de la cápsula
+  const pool = ['heart','sparkles','star','cloud','balloon','gift','bow','butterfly','cherry','rainbow','camera','headphones','flower','donut'];
+  for (let i=pool.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  const spots = [[135,770,128,-14],[948,760,120,12],[118,1290,120,10],[958,1300,128,-10],[170,1660,118,8],[915,1655,122,-8]];
+  const decor = [cap.badge].concat(pool).slice(0, spots.length);
+  const imgs = await Promise.all(decor.map((id,i)=>svgImg(stickerSVG(id, spots[i][2])).catch(()=>null)));
+  imgs.forEach((im,i)=>{ if(!im) return; const [px,py,s,r]=spots[i]; x.save(); x.translate(px,py); x.rotate(r*Math.PI/180); x.drawImage(im,-s/2,-s/2,s,s); x.restore(); });
+
+  // mensaje (zona segura de historias: evita ~250px arriba y abajo)
+  x.textAlign='center'; x.textBaseline='alphabetic'; x.fillStyle='#fff'; x.font = `700 76px ${FD}`;
+  const lines = wrapLines(x, cap.message || DEFAULT_MSG, 880).slice(0,3);
+  let y = 330; x.shadowColor = t.glow; x.shadowBlur = 30;
+  lines.forEach(l=>{ x.fillText(l, W/2, y); y += 92; }); x.shadowBlur = 0;
+  if (cap.owner){ x.font = `800 40px ${FB}`; x.fillStyle = '#cfc8ff'; x.fillText('— '+cap.owner, W/2, y+8); }
+
+  // cápsula inclinada con la placa con el nombre
+  const cw = 960, ch = Math.round(cw*300/640), k = cw/640;
+  const img = await svgImg(capsuleSVG(t,cap.face,cap.badge,{w:cw,text:false}));
+  x.save(); x.translate(540,1010); x.rotate(-0.15);
+  x.shadowColor = t.glow; x.shadowBlur = 70; x.drawImage(img,-cw/2,-ch/2,cw,ch); x.shadowBlur = 0;
+  const pl = plaqueLines(cap.name), lh = (pl.size+3)*k;
+  x.fillStyle='#2f2b6e'; x.textAlign='center'; x.textBaseline='middle'; x.font = `700 ${pl.size*k}px ${FD}`;
+  const y0 = (140-150)*k - (pl.lines.length-1)*lh/2;
+  pl.lines.forEach((ln,i)=>x.fillText(ln,(556-320)*k,y0+i*lh));
+  x.restore();
+
+  // fecha y llamado a la acción
+  x.font = `800 44px ${FB}`; x.textBaseline='middle';
+  const dt = `🔒 Se abre el ${fmtShort(cap.openAt)}`;
+  const pw = x.measureText(dt).width + 90, py = 1350;
+  x.fillStyle='rgba(255,255,255,.14)'; x.strokeStyle='rgba(255,255,255,.45)'; x.lineWidth=4; rr(x,(W-pw)/2,py,pw,96,48); x.fill(); x.stroke();
+  x.fillStyle='#fff'; x.fillText(dt, W/2, py+50);
+  x.font = `700 50px ${FD}`; x.fillText('👇 Toca el link y deja tu mensaje 👇', W/2, py+170);
+
+  // marca
+  x.font = `800 32px ${FB}`; x.globalAlpha=.8; x.fillText(CONFIG.brand, W/2, 1840); x.globalAlpha=1;
+  try{ const logo = await loadImg(CONFIG.logoUrl); const lh2=70, lw=Math.min(240, logo.width*lh2/logo.height); x.drawImage(logo, W/2-lw/2, 1745, lw, lh2); }catch{}
+
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('img')),'image/png'));
+}
+
+/* ===================== PÁGINA PÚBLICA DE LA CÁPSULA ===================== */
+async function showCapsule(id){
+  const holder = h('div',{class:'cap-page'}, h('p',{class:'hint'},'Abriendo cápsula…'));
+  mount(page(holder));
+  let cap;
+  try{ cap = await api('/capsules/'+id); }
+  catch(ex){
+    holder.replaceChildren(h('div',{class:'card empty'}, h('div',{class:'big',html:stickerSVG('cloud',90)}), h('h3',{},'No encontramos esta cápsula'),
+      h('p',{class:'hint',style:{margin:'6px 0 16px'}},'Puede que el link esté mal escrito o que la hayan eliminado.'),
+      h('button',{class:'btn',onclick:startCreate},'✨ Crear mi cápsula')));
+    return;
+  }
+  document.title = cap.name + ' · ' + CONFIG.appName;
+  if (!ART[cap.badge]) cap.badge = 'star';
+  render(cap);
+
+  function render(cap){
+    const t = theme(cap.theme);
+    const stage = h('div',{class:'stage space',style:skyStyle(t)},
+      h('div',{class:'bubble'}, cap.message),
+      h('div',{class:'art bob',html:capsuleSVG(t,cap.face,cap.badge,{w:520,name:cap.name})}),
+      h('h1',{class:'cap-title'}, cap.name),
+      h('div',{class:'pill'}, cap.opened ? '🎉 Ya se abrió el '+fmtShort(cap.openAt) : '🔒 Se abre el '+fmtDate(cap.openAt)));
+
+    const info = h('p',{class:'count'});
+    const ctas = h('div',{class:'ctas'});
+    const extra = h('div',{});
+
+    if (cap.opened){
+      info.textContent = cap.isOwner ? `¡Tu cápsula se abrió! Tienes ${cap.count} ${cap.count===1?'mensaje':'mensajes'} 💌` : 'Esta cápsula ya se abrió y no recibe más mensajes.';
+      if (cap.isOwner){
+        extra.append(cap.messages.length ? h('div',{class:'scrap'}, cap.messages.map(m=>noteCard(cap,m))) : h('p',{class:'sealed'},'Nadie dejó mensajes esta vez 🥲'));
+      }
+      ctas.append(h('button',{class:'btn',onclick:startCreate},'✨ Crear mi cápsula'));
+    } else {
+      info.textContent = `${cap.count} ${cap.count===1?'mensaje guardado':'mensajes guardados'} 🔒`;
+      if (cap.isOwner){
+        ctas.append(
+          h('button',{class:'btn',onclick:()=>showShare(cap)},'📲 Compartir'),
+          h('button',{class:'btn white',onclick:()=>showEditor(cap)},'🎨 Editar'),
+          h('button',{class:'btn white',onclick:showDashboard},'Mis cápsulas'));
+        extra.append(h('p',{class:'sealed'},`Los mensajes están sellados. Faltan ${daysLeft(cap.openAt)} días para abrirla 🤫`));
+      } else {
+        ctas.append(
+          h('button',{class:'btn',onclick:()=>openComposer(cap, n=>{ cap.count=n; render(cap); })},'💌 Dejar un mensaje'),
+          h('button',{class:'btn white',onclick:startCreate},'✨ Crear mi cápsula'));
+        extra.append(h('p',{class:'sealed'},'Nadie puede leer los mensajes hasta la fecha de apertura.'));
+      }
+    }
+    holder.replaceChildren(stage, info, ctas, extra);
+  }
+}
+
+function noteCard(cap, m){
+  const el = h('div',{class:'note'},
+    m.photoId ? h('img',{class:'ph',src:'/api/photos/'+m.photoId,alt:'Foto de '+m.author,loading:'lazy'}) : null,
+    m.text ? h('p',{class:'tx'}, m.text) : null,
+    m.stickers && m.stickers.length ? h('div',{class:'st',html:m.stickers.map(s=>stickerSVG(s,46)).join('')}) : null,
+    h('p',{class:'by'}, '— '+m.author+' · '+fmtShort(m.createdAt)),
+    h('button',{class:'del',onclick:async()=>{
+      if(!confirm('¿Eliminar este mensaje?')) return;
+      try{ await api(`/capsules/${cap.id}/messages/${m.id}`,{method:'DELETE'}); el.remove(); toast('Mensaje eliminado'); }catch(ex){ toast(ex.message); }
+    }},'Eliminar'));
+  return el;
+}
+
+/* ===================== DEJAR UN MENSAJE (stickers y fotos aparte) ===================== */
+async function toJpeg(file, max=900){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await loadImg(url);
+    const s = Math.min(1, max/Math.max(img.width,img.height));
+    const c = document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    let q=.78, out=c.toDataURL('image/jpeg',q);
+    while (out.length > 1_150_000 && q > .35){ q-=.1; out=c.toDataURL('image/jpeg',q); }
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function openComposer(cap, onSent){
+  const draft = {author:'', text:'', stickers:[], photo:null};
+
+  const author = h('input',{type:'text',maxlength:30,placeholder:'Tu nombre o apodo',oninput:e=>{draft.author=e.target.value;}});
+  const text = h('textarea',{maxlength:400,placeholder:'Escríbele algo bonito a tu amiga/o del futuro…',oninput:e=>{draft.text=e.target.value;check();}});
+  const tabMsg = h('div',{}, h('label',{class:'lbl',style:{marginTop:'0'}},'Tu nombre'), author, h('label',{class:'lbl'},'Tu mensaje'), text);
+
+  // stickers
+  const tray = h('div',{class:'tray','aria-label':'Stickers elegidos'});
+  function paintTray(){
+    tray.replaceChildren(...(draft.stickers.length
+      ? draft.stickers.map((s,i)=>h('button',{type:'button','aria-label':'Quitar sticker '+s,html:stickerSVG(s,44),onclick:()=>{draft.stickers.splice(i,1);paintTray();check();}}))
+      : [h('span',{class:'ph-empty'},'Toca un sticker para agregarlo (máx. 8)')]));
+  }
+  const tabStk = h('div',{}, STICKERS.map(([cat,list])=>h('div',{},
+    h('p',{class:'cat'},cat),
+    h('div',{class:'grid'}, list.map(s=>h('button',{class:'stk',type:'button','aria-label':'Agregar '+s,html:stickerSVG(s,52),onclick:()=>{
+      if (draft.stickers.length>=8) return toast('Máximo 8 stickers 🎀');
+      draft.stickers.push(s); paintTray(); check();
+    }}))))), h('p',{class:'cat'},'Tus stickers'), tray);
+
+  // foto
+  const preview = h('div',{});
+  const mkInput = (cam)=>h('input',{type:'file',accept:'image/*',capture:cam?'environment':null,style:{display:'none'},onchange:async e=>{
+    const f = e.target.files[0]; e.target.value=''; if(!f) return;
+    try{ draft.photo = await toJpeg(f); paintPhoto(); check(); }catch{ toast('No pude leer esa foto, prueba con otra'); }
+  }});
+  const camIn = mkInput(true), galIn = mkInput(false);
+  function paintPhoto(){
+    preview.replaceChildren(...(draft.photo ? [h('img',{src:draft.photo,alt:'Tu foto'}), h('div',{},h('button',{class:'linkbtn',onclick:()=>{draft.photo=null;paintPhoto();check();}},'Quitar foto'))] : []));
+  }
+  const tabPho = h('div',{class:'photo-box'},
+    h('p',{class:'sub',style:{marginTop:'4px'}},'Toma una foto ahora o elige una de tu galería.'),
+    h('div',{class:'photo-btns'},
+      h('button',{class:'btn sm lilac',type:'button',onclick:()=>camIn.click()},'📸 Tomar foto'),
+      h('button',{class:'btn sm white',type:'button',onclick:()=>galIn.click()},'🖼️ Galería')),
+    camIn, galIn, preview);
+
+  const panels = [tabMsg, tabStk, tabPho];
+  const labels = ['✍️ Mensaje','🎀 Stickers','📸 Foto'];
+  const tabs = h('div',{class:'tabs',role:'tablist'}, labels.map((l,i)=>h('button',{class:'tab',role:'tab','aria-selected':String(i===0),onclick:()=>select(i)},l)));
+  function select(n){ [...tabs.children].forEach((b,i)=>b.setAttribute('aria-selected',String(i===n))); panels.forEach((p,i)=>p.style.display = i===n?'':'none'); }
+  panels.forEach((p,i)=>{ if(i) p.style.display='none'; });
+
+  const summary = h('p',{class:'hint',style:{marginTop:'12px'}});
+  const err = h('p',{class:'err',role:'alert'});
+  const send = h('button',{class:'btn block',style:{marginTop:'10px'},onclick:async()=>{
+    err.textContent=''; send.disabled=true; send.textContent='Enviando…';
+    try{
+      const r = await api(`/capsules/${cap.id}/messages`,{method:'POST',body:{author:draft.author,text:draft.text,stickers:draft.stickers,photo:draft.photo}});
+      sheet.close(); onSent && onSent(r.count); showThanks(cap);
+    }catch(ex){ err.textContent=ex.message; send.disabled=false; send.textContent='💌 Enviar a la cápsula'; check(); }
+  }},'💌 Enviar a la cápsula');
+  function check(){
+    const has = draft.text.trim() || draft.stickers.length || draft.photo;
+    send.disabled = !has;
+    const bits = []; if (draft.text.trim()) bits.push('mensaje'); if (draft.stickers.length) bits.push(draft.stickers.length+' sticker'+(draft.stickers.length>1?'s':'')); if (draft.photo) bits.push('1 foto');
+    summary.textContent = bits.length ? 'Llevas: '+bits.join(' + ') : 'Agrega un mensaje, stickers o una foto.';
+  }
+
+  paintTray(); paintPhoto(); check();
+  const sheet = openSheet(`Para ${cap.owner || 'tu amiga/o'} 💌`, `Se guardará en "${cap.name}" y se abrirá el ${fmtShort(cap.openAt)}.`,
+    h('div',{}, tabs, tabMsg, tabStk, tabPho, summary, err, send));
+}
+
+function showThanks(cap){
+  const body = h('div',{style:{textAlign:'center'}},
+    h('div',{style:{width:'96px',margin:'0 auto'},html:stickerSVG('sparkles',96)}),
+    h('p',{class:'sub',style:{marginTop:'8px'}},`Tu mensaje quedó guardado en "${cap.name}". Se abrirá el ${fmtDate(cap.openAt)}.`),
+    h('div',{style:{display:'grid',gap:'12px',marginTop:'8px'}},
+      h('button',{class:'btn',onclick:()=>{ closeAllSheets(); startCreate(); }},'✨ Crear mi cápsula'),
+      h('button',{class:'btn white',onclick:()=>{ closeAllSheets(); openComposer(cap, n=>{ const c=document.querySelector('.count'); if(c) c.textContent=`${n} ${n===1?'mensaje guardado':'mensajes guardados'} 🔒`; }); }},'💌 Dejar otro mensaje'),
+      h('button',{class:'linkbtn',onclick:()=>{ closeAllSheets(); location.href='/'; }},'Salir')));
+  openSheet('¡Mensaje enviado!','',body);
+}
+
+/* ===================== arranque ===================== */
+(function init(){
+  const m = location.pathname.match(/^\/c\/([A-Za-z0-9_-]+)/);
+  if (m) return showCapsule(m[1]);
+  state.token ? showDashboard() : showLanding();
+})();
+</script>
+</body>
+</html>
