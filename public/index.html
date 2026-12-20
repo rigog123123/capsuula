@@ -621,13 +621,13 @@ function showAuth(_mode, after){
       after ? after() : showDashboard();
     }catch(ex){ err.textContent = ex.message; go.disabled=false; go.textContent='Continuar'; }
   }},
-    h('label',{class:'lbl',for:'nm'},'Nombre'), nombre,
-    h('label',{class:'lbl',for:'ap'},'Apellido'), apellido,
+    h('label',{class:'lbl',for:'nm'},'correo'), correo,
+    h('label',{class:'lbl',for:'ap'},'contraseña'), contraseña,
     err, go,
-    h('p',{class:'hint',style:{textAlign:'center',marginTop:'12px'}},'Guardamos tu nombre y apellido para identificar tus cápsulas. Tus cápsulas quedan guardadas en este dispositivo.'));
+    h('p',{class:'hint',style:{textAlign:'center',marginTop:'12px'}},'Guardamos tus datos en este dispositivo.'));
   mount(page(h('div',{class:'card'},
-    h('h2',{style:{fontSize:'30px'}},'¿Cómo te llamas?'),
-    h('p',{class:'hint',style:{marginBottom:'4px',fontSize:'15px'}},'Solo necesitamos tu nombre y apellido para crear tu cápsula.'),
+    h('h2',{style:{fontSize:'30px'}},'Ya cuentas con una cuenta??'),
+    h('p',{class:'hint',style:{marginBottom:'4px',fontSize:'15px'}},'Solo necesitamos tu correo y contraseña para crear tu cápsula.'),
     form), true));
 }
 
